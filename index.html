@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Bezettingsagenda</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* Alleen-lezen bezettingsagenda voor de klant (geheime deellink). Geen toegang tot de rest van het beheer. */
+:root{--navy:#001c43;--sage:#7f947e;--terra:#c98971;--soft:#eef2ec;--lijn:#cfd6d0;--tekst:#1c2a24;--muted:#4e5b55;
+  --sans:"Figtree",system-ui,sans-serif;--serif:"Bricolage Grotesque",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--tekst);background:#f7f4ed}
+header{background:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px;border-bottom:4px solid transparent;
+  border-image:linear-gradient(90deg,var(--sage),var(--terra)) 1}
+header img{height:42px;max-width:160px;object-fit:contain}
+header h1{font-family:var(--serif);font-size:22px;margin:0;color:var(--navy)}
+header .sub{color:var(--muted);font-size:13px}
+main{padding:16px 20px}
+.balk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button{font:inherit;font-size:14px;padding:7px 14px;border-radius:10px;border:1px solid #d8d2c8;background:#fff;cursor:pointer;color:var(--tekst)}
+button:hover{border-color:var(--navy)}
+.periode{font-weight:700;color:var(--navy);margin:0 6px}
+.legenda{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);align-items:center}
+.lg{display:inline-block;width:16px;height:10px;vertical-align:middle;border-left:3px solid;margin-right:3px}
+.vak{background:#fff;border-radius:14px;overflow:auto;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+table{border-collapse:collapse;table-layout:fixed;width:100%;min-width:1100px;font-size:12px}
+th{background:var(--navy);color:#fff;font-weight:600;padding:5px 2px;text-align:center;border:1px solid var(--navy);position:sticky;top:0;z-index:3}
+th.we{background:#3275ac;border-color:#3275ac}
+th.vandaag{background:#e8a33d;border-color:#e8a33d;color:#001c43}
+th.pk{text-align:left;padding-left:8px;left:0;z-index:4}
+td{border:1px solid #e3e7e2;height:40px;padding:2px 3px;vertical-align:top;overflow:hidden}
+/* dagen duidelijk: dikke lijn bij het begin van elke dag, stippellijn tussen ochtend en middag */
+td.am{border-left:2px solid #b7c0b9;border-right:1px dotted #e3e7e2}td.pm{border-left:1px dotted #e3e7e2}
+th.dag{border-left:2px solid #4d6a8f;cursor:pointer;line-height:1.25}
+th.dag:hover{filter:brightness(1.25)}
+th.gekozen{box-shadow:inset 0 -4px 0 #e8a33d}
+th .tel{display:block;font-size:10px;font-weight:600;margin-top:2px;white-space:nowrap}
+th .tel b{display:inline-block;min-width:14px;padding:0 3px;border-radius:7px;background:rgba(255,255,255,.22)}
+col.zebra{background:#f2f4f1}
+col.vandaag{background:#fff1d0}
+col.gekozen{background:#fde7b5}
+td.pk{position:sticky;left:0;z-index:2;background:var(--soft);font-weight:700;color:var(--navy);vertical-align:middle;border-left:4px solid var(--sage);font-size:12.5px}
+/* dagoverzicht */
+.dagvak{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:12px 16px;margin-bottom:12px;border-left:6px solid #e8a33d}
+.dagvak h2{font-family:var(--serif);margin:0 0 8px;font-size:19px;color:var(--navy);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dagvak h2 button{font-size:13px;padding:3px 10px}
+.dagkol{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dagkol h3{margin:0 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.05em}
+.dagkol .uitk h3{color:#6b4b3a}.dagkol .ink h3{color:#2f5a2a}
+.dr{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid #eef0ed;font-size:14px;flex-wrap:wrap}
+.dr .p{font-weight:700;color:var(--navy);min-width:150px}
+.dr .w{margin-left:auto;font-size:12px}
+.badge{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11.5px;font-weight:600}
+.leeg{color:var(--muted);font-style:italic;font-size:14px}
+@media (max-width:700px){.dagkol{grid-template-columns:1fr}.dr .p{min-width:0}}
+td.bz{border-left:3px solid var(--pk);background:var(--vul)}
+td.bz.wissel{border-left:1px solid #e3e7e2}
+.p-airbnb{--pk:#d93a3a;--vul:#fbd7d3}.p-booking{--pk:#1f5fae;--vul:#d3e4f6}.p-allyourz{--pk:#e07b1a;--vul:#fbdfbf}.p-overig{--pk:#46703f;--vul:#dcebd5}
+td.uit{background:repeating-linear-gradient(135deg,#d3d6d3 0 4px,#e4e7e4 4px 8px);overflow:visible}
+.gn{font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.kl{font-size:10.5px;color:#3d4743;line-height:1.2}
+.sm{font-size:10.5px;font-weight:700;color:#fff;background:#46703f;border-radius:4px;padding:1px 3px;margin-bottom:2px;line-height:1.2;
+  width:min-content;min-width:100%;position:relative;z-index:1;word-break:keep-all}
+.sm.wacht{background:#fff;color:#a85400;border:1.5px solid #e07b1a}.sm.open{background:#fff;color:#b2360f;border:1.5px dashed #c96a4b}
+td.wissel .sm{min-width:0}
+.melding{padding:30px;text-align:center;color:var(--muted)}
+footer{color:var(--muted);font-size:12px;padding:6px 20px 20px}
+.dhhcredit{display:flex;justify-content:flex-end;align-items:center;gap:6px;color:#8a938e;font-size:11px;padding:0 20px 18px}.dhhcredit svg{opacity:.7;flex:none}
+@media (max-width:700px){header h1{font-size:18px}.legenda{margin-left:0}}
+/* agenda op de telefoon: lijst per dag (standaard) of het schema met bredere dagen */
+.ag-wissel,.ag-lijst{display:none}
+.ag-dag{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,28,67,.1)}
+.ag-dag>h3{margin:0;padding:9px 14px;background:#001c43;color:#fff;font:700 16px/1.3 var(--sans);display:flex;gap:10px;align-items:baseline;text-transform:none;letter-spacing:0}
+.ag-dag.we>h3{background:#3275ac}.ag-dag.vandaag>h3{background:#e8a33d;color:#001c43}
+.ag-dag>h3 span{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap}
+.ag-r{display:flex;gap:11px;padding:11px 14px;border-bottom:1px solid #e6eae5;font-size:15px;line-height:1.35}
+.ag-r>i{flex:none;width:44px;height:24px;margin-top:1px;border-radius:7px;font:700 12.5px/24px var(--sans);text-align:center}
+.ag-r.uit>i{background:#e4e7e4;color:#4a3a2e}.ag-r.in>i{background:#dcebd5;color:#2f5a2a}
+.ag-r>div{flex:1;min-width:0;overflow-wrap:anywhere}.ag-r b{display:block;font-size:16px;color:#001c43}
+.ag-r .badge{margin-top:4px;font-size:13px;padding:2px 9px;white-space:normal}
+.ag-dag details{padding:0 14px;font-size:14px}.ag-dag summary{padding:11px 0;cursor:pointer;color:#4e5b55}
+.ag-dag details div{padding:6px 0;border-top:1px solid #eef0ed}
+.ag-niets{padding:11px 14px 0;color:#4e5b55;font-size:14px}
+@media (max-width:700px){
+  .ag-wissel{display:flex;gap:8px;margin:0 0 12px}
+  .ag-wissel button{flex:1;min-height:44px;font-size:15px;font-weight:600;border-radius:12px;background:#fff;color:#001c43;border:1px solid #cfd6d0}
+  .ag-wissel button.aan{background:#001c43;color:#fff;border-color:#001c43}
+  .ag-tel-lijst .ag-lijst{display:block}
+  .ag-tel-lijst .ag-schema{display:none}
+  .ag-tel-lijst #dagvak,.ag-tel-lijst .legenda{display:none}
+  main{padding:12px}
+  .balk button{flex:1;min-height:44px;padding:0 6px}.periode{order:-1;width:100%;margin:0;font-size:16px}
+  table{min-width:calc(104px + var(--n) * 76px);font-size:13px}
+  col:first-child{width:104px!important}
+  .kl,.sm{font-size:12px!important}
+  td.pk{padding-left:7px;overflow-wrap:anywhere}
+}
+</style>
+
+<style>
+#ww-vak{position:fixed;inset:0;background:#f7f4ed;display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+#ww-vak form{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:24px;max-width:340px;width:100%}
+#ww-vak h2{font-family:var(--serif);color:var(--navy);margin:0 0 6px;font-size:20px}
+#ww-vak p{color:var(--muted);font-size:14px;margin:0 0 14px}
+#ww-vak input[type=password]{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #d8d2c8;border-radius:10px;margin-bottom:10px}
+#ww-vak label{font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-bottom:14px}
+#ww-vak button{width:100%;background:var(--navy);color:#fff;border-color:var(--navy);font-size:15px;padding:10px}
+#ww-fout{color:#b2360f;font-size:14px;min-height:1.2em;margin-top:8px}
+</style>
+<script>
+"use strict";
+// Versleutelde agenda: data.enc wordt hier met het wachtwoord leesbaar gemaakt (niets verlaat de telefoon).
+const _b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const _OPSLAG = "dhh-agenda-sleutel";
+let _sleutel = null;
+async function _maakSleutel(ww, salt, iter) {
+  const basis = await crypto.subtle.importKey("raw", new TextEncoder().encode(ww), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name: "PBKDF2", salt: _b64(salt), iterations: iter, hash: "SHA-256"}, basis,
+    {name: "AES-GCM", length: 256}, true, ["decrypt"]);
+}
+async function _ontsleutel(pak, sleutel) {
+  const tekst = await crypto.subtle.decrypt({name: "AES-GCM", iv: _b64(pak.iv)}, sleutel, _b64(pak.ct));
+  return JSON.parse(new TextDecoder().decode(tekst));
+}
+function _vraagWachtwoord(pak) {
+  return new Promise(klaar => {
+    const vak = document.createElement("div");
+    vak.id = "ww-vak";
+    vak.innerHTML = `<form><h2>Bezettingsagenda</h2><p>Vul het wachtwoord in dat je van De Helpende Hand hebt gekregen.</p>
+      <input type="password" id="ww-in" autocomplete="current-password" placeholder="Wachtwoord" required>
+      <label><input type="checkbox" id="ww-onthoud" checked> Onthoud op dit apparaat</label>
+      <button type="submit">Openen</button><div id="ww-fout"></div></form>`;
+    document.body.appendChild(vak);
+    const inp = vak.querySelector("#ww-in"); inp.focus();
+    vak.querySelector("form").onsubmit = async e => {
+      e.preventDefault();
+      vak.querySelector("#ww-fout").textContent = "Even geduld…";
+      try {
+        const s = await _maakSleutel(inp.value, pak.salt, pak.iter), data = await _ontsleutel(pak, s);
+        if (vak.querySelector("#ww-onthoud").checked) {
+          const ruw = new Uint8Array(await crypto.subtle.exportKey("raw", s));
+          localStorage.setItem(_OPSLAG, JSON.stringify({salt: pak.salt, k: btoa(String.fromCharCode(...ruw))}));
+        }
+        _sleutel = s; vak.remove(); klaar(data);
+      } catch { vak.querySelector("#ww-fout").textContent = "Dit wachtwoord klopt niet."; inp.select(); }
+    };
+  });
+}
+async function haalData() {
+  try {
+    const r = await fetch("data.enc?t=" + Date.now(), {cache: "no-store"});   // ?t= : altijd de nieuwste, nooit een kopie uit een tussenopslag
+    if (!r.ok) return {ok: false};
+    const pak = await r.json();
+    let data = null;
+    if (!_sleutel) {
+      try {
+        const o = JSON.parse(localStorage.getItem(_OPSLAG) || "null");
+        if (o && o.salt === pak.salt) _sleutel = await crypto.subtle.importKey("raw", _b64(o.k), "AES-GCM", true, ["decrypt"]);
+      } catch { _sleutel = null; }
+    }
+    if (_sleutel) { try { data = await _ontsleutel(pak, _sleutel); } catch { _sleutel = null; localStorage.removeItem(_OPSLAG); } }
+    if (!data) data = await _vraagWachtwoord(pak);
+    const n = new Date();   // 'vandaag' op de telefoon, niet het moment van uploaden
+    data.vandaag = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+    return {ok: true, json: async () => data};
+  } catch { return {ok: false}; }
+}
+</script>
+</head>
+<body>
+<header><img src="logo.png" alt=""><div><h1>Bezettingsagenda</h1><div class="sub" id="sub">laden…</div></div></header>
+<main class="ag-tel-lijst">
+  <div class="ag-wissel"><button data-agtel="lijst">Lijst per dag</button><button data-agtel="schema">Schema</button></div>
+  <div class="balk">
+    <button id="terug">‹ terug</button><button id="nu">Deze week</button><button id="verder">verder ›</button>
+    <span class="periode" id="periode"></span>
+    <div class="legenda">
+      <span><span class="lg p-airbnb" style="background:var(--vul);border-color:var(--pk)"></span>Airbnb</span>
+      <span><span class="lg p-booking" style="background:var(--vul);border-color:var(--pk)"></span>Booking.com</span>
+      <span><span class="lg p-allyourz" style="background:var(--vul);border-color:var(--pk)"></span>Allyourz</span>
+      <span><span class="lg p-overig" style="background:var(--vul);border-color:var(--pk)"></span>Rechtstreeks</span>
+      <span><span class="lg" style="border:1px solid #aaa;background:repeating-linear-gradient(135deg,#d3d6d3 0 3px,#e4e7e4 3px 6px)"></span>vertrekdag</span>
+      <span><span class="sm" style="display:inline-block;min-width:0">✓ naam</span> schoonmaak bevestigd</span>
+      <span><span class="sm wacht" style="display:inline-block;min-width:0">✓ naam</span> nog niet bevestigd</span>
+    </div>
+  </div>
+  <div id="dagvak"></div>
+  <div class="ag-lijst" id="lijst"></div>
+  <div class="vak ag-schema" id="vak"><div class="melding">Agenda laden…</div></div>
+</main>
+<footer>Alleen-lezen overzicht, gedeeld door De Helpende Hand. Bijgewerkt: <span id="bijgewerkt"></span>. Wijzigingen verschijnen vanzelf (ververs de pagina).</footer>
+<div class="dhhcredit"><span>Gemaakt door De Helpende Hand Zeeland</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="14" height="14" aria-hidden="true">  <rect x="0" y="0" width="49.098" height="49.098" rx="9.18" fill="#46703f"/><g transform="translate(10.311 10.311) scale(1.187)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 014.5 6h4l2 2h7A1.5 1.5 0 0119 9.5v8A1.5 1.5 0 0117.5 19h-13A1.5 1.5 0 013 17.5z"/></g>  <rect x="50.902" y="0" width="49.098" height="49.098" rx="9.18" fill="#3275ac"/><g transform="translate(61.212 10.311) scale(1.187)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z M9 13l2 2 4-4"/></g>  <rect x="0" y="50.902" width="49.098" height="49.098" rx="9.18" fill="#001c43"/><g transform="translate(10.311 61.212) scale(1.187)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></g>  <rect x="50.902" y="50.902" width="49.098" height="49.098" rx="9.18" fill="#e8a33d"/><g transform="translate(61.212 61.212) scale(1.187)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></g></svg></div>
+<script>
+"use strict";
+const DAG = ["zo", "ma", "di", "wo", "do", "vr", "za"], MND = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+const MNDL = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+const D_ = s => { const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const iso = d => d.toISOString().slice(0, 10);
+const plus = (s, n) => { const x = D_(s); x.setUTCDate(x.getUTCDate() + n); return iso(x); };
+const maandag = s => { const x = D_(s), w = (x.getUTCDay() + 6) % 7; return plus(s, -w); };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const pk = p => { const k = (p || "").toLowerCase(); return k.startsWith("airbnb") ? "p-airbnb" : k.startsWith("booking") ? "p-booking" : k.startsWith("allyourz") ? "p-allyourz" : "p-overig"; };
+const lang = d => `${D_(d).getUTCDate()} ${MNDL[D_(d).getUTCMonth()]}`;
+
+let DATA = null, VAN = null;
+const N = () => window.innerWidth < 800 ? 14 : 28;
+
+function teken() {
+  const n = N(), S = 2 * n, dl = Array.from({length: n}, (_, i) => plus(VAN, i)), eind = dl[n - 1];
+  document.getElementById("periode").textContent = `${lang(VAN)} t/m ${lang(eind)} ${D_(eind).getUTCFullYear()}`;
+  const idx = d => Math.round((D_(d) - D_(VAN)) / 864e5);
+  const B = DATA.boekingen;
+  const panden = [...new Set([...DATA.panden, ...B.filter(b => b.vertrek >= VAN && b.aankomst <= eind).map(b => b.pand)])];
+  const label = b => { const st = !b.schone_dame ? "open" : b.akkoord === "ja" ? "" : "wacht";
+    return `<div class="sm ${st}" title="${st === "open" ? "nog geen schoonmaak ingepland" : st === "wacht" ? "schoonmaak nog niet bevestigd" : "schoonmaak bevestigd"}">✓ ${b.schone_dame ? esc(b.schone_dame) : "schoonmaak ?"}${afw(b)}</div>`; };
+  const afw = b => b.schoonmaak_datum && b.schoonmaak_datum !== b.vertrek ? ` (${+b.schoonmaak_datum.slice(8)}/${+b.schoonmaak_datum.slice(5, 7)})` : "";
+  const info = b => `<div class="kl">${esc(b.platform)}${b.personen ? ` · ${esc(b.personen)} p` : ""}</div>`;
+  const rijen = panden.map(p => {
+    const pb = B.filter(b => b.pand === p && b.vertrek >= VAN && b.aankomst <= eind).sort((a, b) => a.aankomst.localeCompare(b.aankomst));
+    const slot = Array(S).fill(null);
+    for (const b of pb) {
+      const a = 2 * idx(b.aankomst) + 1, v = 2 * idx(b.vertrek);
+      for (let k = Math.max(a, 0); k <= Math.min(v - 1, S - 1); k++) slot[k] ||= {t: "bz", b};
+      if (v >= 0 && v < S) slot[v] = {t: "uit", b};
+    }
+    for (let k = 0; k < S; k += 2) if (slot[k]?.t === "uit" && !slot[k + 1]) slot[k + 1] = slot[k];
+    let html = `<td class="pk">${esc(p)}</td>`;
+    for (let k = 0; k < S;) {
+      const x = slot[k]; let span = 1;
+      while (k + span < S && x && slot[k + span] && slot[k + span].t === x.t && slot[k + span].b === x.b) span++;
+      if (!x) { html += `<td class="${k % 2 ? "pm" : "am"}"></td>`; k++; continue; }
+      if (x.t === "uit" && span === 1 && slot[k + 1]?.t === "bz") {          // wisseldag
+        const b = slot[k + 1].b; let s2 = 1;
+        while (k + 1 + s2 < S && slot[k + 1 + s2]?.t === "bz" && slot[k + 1 + s2].b === b) s2++;
+        const tot = 1 + s2, half = 100 / tot;
+        html += `<td class="bz wissel ${pk(b.platform)}" colspan="${tot}" style="background:repeating-linear-gradient(135deg,#d3d6d3 0 4px,#e4e7e4 4px 8px) left top/${half}% 100% no-repeat,var(--vul)">
+          ${label(x.b).replace('class="sm', `style="max-width:${Math.min(100, 2 * half)}%" class="sm`)}
+          <div style="margin-left:${half}%;border-left:3px solid var(--pk);padding-left:3px"><div class="gn">${esc(b.gast)}${2 * idx(b.vertrek) >= S ? " »" : ""}</div>${info(b)}</div></td>`;
+        k += tot; continue;
+      }
+      if (x.t === "uit") { html += `<td class="uit am" colspan="${span}">${label(x.b)}</td>`; k += span; continue; }
+      const b = x.b;
+      html += `<td class="bz ${k % 2 ? "pm" : "am"} ${pk(b.platform)}" colspan="${span}" title="${esc(b.gast)} · ${esc(b.aankomst)} t/m ${esc(b.vertrek)}">
+        <div class="gn">${2 * idx(b.aankomst) + 1 < 0 ? "« " : ""}${esc(b.gast || "bezet")}${2 * idx(b.vertrek) >= S ? " »" : ""}</div>${info(b)}</td>`;
+      k += span;
+    }
+    return `<tr>${html}</tr>`;
+  });
+  const telIn = d => B.filter(b => b.aankomst === d).length, telUit = d => B.filter(b => b.vertrek === d).length;
+  const kop = dl.map(d => { const x = D_(d), w = x.getUTCDay(), i = telIn(d), u = telUit(d);
+    return `<th colspan="2" data-dag="${d}" title="Klik voor wat er deze dag in- en uitgaat" class="dag ${d === DATA.vandaag ? "vandaag" : w === 0 || w === 6 ? "we" : ""} ${d === DAGKEUZE ? "gekozen" : ""}">${DAG[w]} ${x.getUTCDate()} ${MND[x.getUTCMonth()]}
+      <span class="tel">${i ? `↓<b>${i}</b>` : ""}${i && u ? " " : ""}${u ? `↑<b>${u}</b>` : ""}${!i && !u ? "&nbsp;" : ""}</span></th>`; }).join("");
+  const cols = dl.map((d, i) => { const k = `${i % 2 ? "zebra" : ""} ${d === DATA.vandaag ? "vandaag" : ""} ${d === DAGKEUZE ? "gekozen" : ""}`; return `<col class="${k}"><col class="${k}">`; }).join("");
+  document.getElementById("vak").innerHTML = `<table><colgroup><col style="width:150px">${cols}</colgroup>
+    <thead><tr><th class="pk">Pand<span class="tel" style="font-weight:400">↓ in · ↑ uit</span></th>${kop}</tr></thead><tbody>${rijen.join("")}</tbody></table>`;
+  document.querySelectorAll("th[data-dag]").forEach(th => th.onclick = () => { DAGKEUZE = th.dataset.dag; teken(); });
+  tekenDag();
+  tekenLijst(dl);
+}
+
+// Telefoon: lijst per dag (vanaf vandaag als die in de periode valt), of het schema met bredere dagen
+let TELSCHEMA = false;
+try { TELSCHEMA = localStorage.getItem("dhh_agenda_tel") === "schema"; } catch (e) { /* geen opslag: gewoon de lijst */ }
+function tekenLijst(dl) {
+  const m = document.querySelector("main"), v = DATA.vandaag, B = DATA.boekingen, opPand = (a, b) => a.pand.localeCompare(b.pand);
+  m.classList.toggle("ag-tel-lijst", !TELSCHEMA);
+  m.style.setProperty("--n", dl.length);
+  document.querySelectorAll("[data-agtel]").forEach(b => {
+    b.classList.toggle("aan", (b.dataset.agtel === "schema") === TELSCHEMA);
+    b.onclick = () => { TELSCHEMA = b.dataset.agtel === "schema"; try { localStorage.setItem("dhh_agenda_tel", b.dataset.agtel); } catch (e) { /* niet onthouden */ } teken(); };
+  });
+  const kort = d => `${DAG[D_(d).getUTCDay()]} ${D_(d).getUTCDate()} ${MND[D_(d).getUTCMonth()]}`;
+  const open = new Set([...document.querySelectorAll("#lijst details[open]")].map(x => x.dataset.d));      // opengeklapte dagen blijven open bij het verversen
+  document.getElementById("lijst").innerHTML = (dl.includes(v) ? dl.filter(d => d >= v) : dl).map(d => {
+    const w = D_(d).getUTCDay(), u = B.filter(b => b.vertrek === d).sort(opPand), i = B.filter(b => b.aankomst === d).sort(opPand),
+          z = B.filter(b => b.aankomst < d && b.vertrek > d).sort(opPand);
+    return `<div class="ag-dag ${d === v ? "vandaag" : w === 0 || w === 6 ? "we" : ""}"><h3>${d === v ? "Vandaag, " : ""}${DAGL[w]} ${lang(d)}<span>${u.length ? `${u.length} uit` : ""}${u.length && i.length ? " · " : ""}${i.length ? `${i.length} in` : ""}</span></h3>
+      ${u.map(b => `<div class="ag-r uit"><i>UIT</i><div><b>${esc(b.pand)}</b>${esc(b.gast || "bezet")}${i.some(x => x.pand === b.pand) ? ' <span class="badge" style="background:#fdf3e0;color:#9a6420">wisseldag</span>' : ""}<br>${smBadge(b)}</div></div>`).join("")}
+      ${i.map(b => `<div class="ag-r in"><i>IN</i><div><b>${esc(b.pand)}</b>${esc(b.gast || "bezet")}<br>${plBadge(b.platform)}${b.personen ? ` ${esc(b.personen)} pers.` : ""} · t/m ${kort(b.vertrek)}</div></div>`).join("")}
+      ${u.length || i.length ? "" : `<div class="ag-niets" ${z.length ? "" : 'style="padding-bottom:11px"'}>Niemand in of uit</div>`}
+      ${z.length ? `<details data-d="${d}" ${open.has(d) ? "open" : ""}><summary>${z.length} ${z.length === 1 ? "gast blijft" : "gasten blijven"}</summary>${z.map(b => `<div><b>${esc(b.pand)}</b> · ${esc(b.gast || "bezet")} · t/m ${kort(b.vertrek)}</div>`).join("")}</details>` : ""}</div>`; }).join("");
+}
+const DAGL = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
+const plBadge = p => `<span class="badge ${pk(p)}" style="background:var(--vul);color:#222">${esc(p)}</span>`;
+const smBadge = b => !b.schone_dame ? '<span class="badge" style="background:#fbe0d6;color:#b2360f">schoonmaak nog niet ingepland</span>'
+    : `<span class="badge" style="background:${b.akkoord === "ja" ? "#46703f;color:#fff" : "#fdebd2;color:#a85400"}">✓ ${esc(b.schone_dame)}${b.schoonmaak_datum && b.schoonmaak_datum !== b.vertrek ? ` · schoonmaak ${+b.schoonmaak_datum.slice(8)}/${+b.schoonmaak_datum.slice(5, 7)}` : ""}${b.akkoord === "ja" ? "" : " (nog bevestigen)"}</span>`;
+
+// Wat gaat er op de gekozen dag uit en in
+let DAGKEUZE;                         // undefined = nog niet gekozen (dan vandaag), null = gesloten
+function tekenDag() {
+  const vak = document.getElementById("dagvak");
+  if (!DAGKEUZE) { vak.innerHTML = ""; return; }
+  const d = DAGKEUZE, x = D_(d), B = DATA.boekingen;
+  const uit = B.filter(b => b.vertrek === d).sort((a, b) => a.pand.localeCompare(b.pand));
+  const inn = B.filter(b => b.aankomst === d).sort((a, b) => a.pand.localeCompare(b.pand));
+  const wissel = p => uit.some(b => b.pand === p) && inn.some(b => b.pand === p);
+  vak.innerHTML = `<div class="dagvak"><h2>${DAGL[x.getUTCDay()]} ${x.getUTCDate()} ${MNDL[x.getUTCMonth()]}
+      <button id="dagvorige">‹</button><button id="dagvolgende">›</button><button id="dagsluit">sluiten</button></h2>
+    <div class="dagkol">
+      <div class="uitk"><h3>↑ Uitchecks (${uit.length})</h3>${uit.map(b => `<div class="dr"><span class="p">${esc(b.pand)}</span><span>${esc(b.gast)}</span>${wissel(b.pand) ? '<span class="badge" style="background:#fdf3e0;color:#9a6420">wisseldag</span>' : ""}<span class="w">${smBadge(b)}</span></div>`).join("") || '<p class="leeg">Geen uitchecks.</p>'}</div>
+      <div class="ink"><h3>↓ Inchecks (${inn.length})</h3>${inn.map(b => `<div class="dr"><span class="p">${esc(b.pand)}</span><span>${esc(b.gast)}</span><span class="w">${plBadge(b.platform)}${b.personen ? ` · ${esc(b.personen)} pers.` : ""}</span></div>`).join("") || '<p class="leeg">Geen inchecks.</p>'}</div>
+    </div></div>`;
+  document.getElementById("dagsluit").onclick = () => { DAGKEUZE = null; teken(); };
+  document.getElementById("dagvorige").onclick = () => { DAGKEUZE = plus(DAGKEUZE, -1); if (DAGKEUZE < VAN) VAN = plus(VAN, -N()); teken(); };
+  document.getElementById("dagvolgende").onclick = () => { DAGKEUZE = plus(DAGKEUZE, 1); if (DAGKEUZE > plus(VAN, N() - 1)) VAN = plus(VAN, N()); teken(); };
+}
+
+async function laad() {
+  try {
+    const r = await haalData();
+    if (!r.ok) throw new Error("Deze link werkt niet (meer).");
+    DATA = await r.json();
+    document.getElementById("sub").textContent = DATA.bedrijf.naam || ""; document.getElementById("bijgewerkt").textContent = DATA.bijgewerkt || "";
+    document.title = `Bezettingsagenda ${DATA.bedrijf.naam || ""}`;
+    if (DATA.bedrijf.kleur) document.documentElement.style.setProperty("--sage", DATA.bedrijf.kleur);
+    if (DATA.bedrijf.accent) document.documentElement.style.setProperty("--terra", DATA.bedrijf.accent);
+    const hashDag = /^#(\d{4}-\d{2}-\d{2})$/.exec(location.hash)?.[1];   // #2026-12-30 opent die dag
+    VAN ||= maandag(hashDag || DATA.vandaag);
+    if (DAGKEUZE === undefined) DAGKEUZE = hashDag || DATA.vandaag;   // standaard: wat gaat er vandaag in en uit
+    teken();
+  } catch (e) {
+    document.getElementById("vak").innerHTML = `<div class="melding">${esc(e.message)}</div>`;
+  }
+}
+document.getElementById("terug").onclick = () => { VAN = plus(VAN, -N()); teken(); };
+document.getElementById("verder").onclick = () => { VAN = plus(VAN, N()); teken(); };
+document.getElementById("nu").onclick = () => { VAN = maandag(DATA.vandaag); teken(); };
+window.addEventListener("resize", () => DATA && teken());
+laad();
+setInterval(laad, 5 * 60 * 1000);     // elke 5 minuten bijwerken
+</script>
+</body>
+</html>
